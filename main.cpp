@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
-#include <climits>
+#include <climits> 
 #include <utility>
 
 using namespace std;
@@ -33,7 +33,18 @@ double dist(Point p1, Point p2) {
     return hypot(p1.x - p2.x, p1.y - p2.y);
 }
 
-// Tìm cặp điểm gần nhất trong dải giữa (dùng chung cho cả 2 cách)
+// CÁCH 1: Vét cạn -> Độ phức tạp O(n^2)
+double nearest_BruteForce(Point a[], int n) {
+    double ret = INF;
+    for (int i = 1; i <= n; i++) {
+        for (int j = i + 1; j <= n; j++) {
+            ret = min(ret, dist(a[i], a[j]));
+        }
+    }
+    return ret;
+}
+
+// Tìm cặp điểm gần nhất trong dải giữa (dùng chung cho cả 2 cách chia để trị)
 double nearestMiddle(int middleAreaSize, double d) {
     double ret = d;
     for (int i = 1; i <= middleAreaSize; i++) {
@@ -46,9 +57,7 @@ double nearestMiddle(int middleAreaSize, double d) {
     return ret;
 }
 
-
-// CÁCH 1: Sắp xếp/Trộn trước theo y -> Độ phức tạp O(n log n)
-
+// CÁCH 2: Sắp xếp/Trộn trước theo y -> Độ phức tạp O(n log n)
 double nearest_Onlogn(Point a[], int n) {
     if (n <= 3) {
         sort(a + 1, a + n + 1, ascendingY);
@@ -76,9 +85,7 @@ double nearest_Onlogn(Point a[], int n) {
     return min(d, nearestMiddle(middleAreaSize, d));
 }
 
-
-// CÁCH 2: Sắp xếp lại theo y ở mọi bước đệ quy -> Độ phức tạp O(n log^2 n)
-
+// CÁCH 3: Sắp xếp lại theo y ở mọi bước đệ quy -> Độ phức tạp O(n log^2 n)
 double nearest_Onlog2n(Point a[], int n) {
     if (n <= 3) {
         double ret = INF;
@@ -109,24 +116,29 @@ double nearest_Onlog2n(Point a[], int n) {
 }
 
 int main() {
-freopen("test_random_800.txt", "r", stdin);
     int n;
+    cout << "Nhap so luong diem n: ";
     cin >> n;
+
+    cout << "Nhap toa do (x y) cho " << n << " diem:\n";
     for (int i = 1; i <= n; i++) {
+        cout << "Diem thu " << i << ": ";
         a[i].inp();
     }
 
     // Sắp xếp toàn bộ điểm theo tọa độ x tăng dần (chỉ làm 1 lần ở đầu)
     sort(a + 1, a + n + 1);
 
-    // Copy mảng a sang mảng b để chạy test cả 2 cách mà không bị ghi đè dữ liệu
+    // Copy mảng a sang mảng b để chạy test cả 2 cách chia để trị mà không bị ghi đè dữ liệu
     for (int i = 1; i <= n; i++) {
         b[i] = a[i];
     }
 
+    cout << "\n--- KET QUA KHOANG CACH NHO NHAT ---\n";
     cout << fixed << setprecision(3);
-    cout << "O(n log n)   : " << nearest_Onlogn(a, n) << "\n";
-    cout << "O(n log^2 n) : " << nearest_Onlog2n(b, n) << "\n";
+    cout << "Vet can O(n^2): " << nearest_BruteForce(a, n) << endl;
+    cout << "Chia de tri O(n log n): " << nearest_Onlogn(a, n) << endl;
+    cout << "Chia de tri O(n log^2 n): " << nearest_Onlog2n(b, n) << endl;
 
     return 0;
 }
