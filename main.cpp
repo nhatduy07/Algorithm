@@ -46,9 +46,9 @@ double nearestMiddle(int middleAreaSize, double d) {
     return ret;
 }
 
-// =========================================================================
+
 // CÁCH 1: Sắp xếp/Trộn trước theo y -> Độ phức tạp O(n log n)
-// =========================================================================
+
 double nearest_Onlogn(Point a[], int n) {
     if (n <= 3) {
         sort(a + 1, a + n + 1, ascendingY);
@@ -76,9 +76,9 @@ double nearest_Onlogn(Point a[], int n) {
     return min(d, nearestMiddle(middleAreaSize, d));
 }
 
-// =========================================================================
+
 // CÁCH 2: Sắp xếp lại theo y ở mọi bước đệ quy -> Độ phức tạp O(n log^2 n)
-// =========================================================================
+
 double nearest_Onlog2n(Point a[], int n) {
     if (n <= 3) {
         double ret = INF;
