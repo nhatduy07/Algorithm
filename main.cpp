@@ -2,38 +2,49 @@
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
-#include <climits> 
 #include <utility>
 
 using namespace std;
 
 const int MAXN = 1e5 + 5;
-const double INF = 1e18; // Dùng 1e18 cho kiểu double thay vì LLONG_MAX
+const double INF = 1e18;
 
 struct Point {
     double x, y;
+    int id; // 1. Thêm biến nhớ chỉ số gốc (0, 1, 2...)
 
-    void inp() {
+    void inp(int index) {
         cin >> x >> y;
+        id = index;
     }
     bool operator<(const Point& other) const {
         if (x == other.x)
             return (y < other.y);
         return (x < other.x);
     }
-} a[MAXN], b[MAXN], middleArea[MAXN];
+} a[MAXN], b[MAXN], c[MAXN], middleArea[MAXN];
+
+// 2. Biến toàn cục để lưu lại đáp án 
+double bestDist = INF;
+int id1 = -1, id2 = -1;
 
 // Hàm so sánh tăng dần theo y
 bool ascendingY(Point p1, Point p2) {
     return make_pair(p1.y, p1.x) < make_pair(p2.y, p2.x);
 }
 
-// Hàm tính khoảng cách Euclid
+// Hàm tính khoảng cách Euclid và tự động lưu lại cặp chỉ số nếu nhỏ hơn bestDist
 double dist(Point p1, Point p2) {
-    return hypot(p1.x - p2.x, p1.y - p2.y);
+    double d = hypot(p1.x - p2.x, p1.y - p2.y);
+    if (d < bestDist) {
+        bestDist = d;
+        id1 = min(p1.id, p2.id);
+        id2 = max(p1.id, p2.id);
+    }
+    return d;
 }
 
-// CÁCH 1: Vét cạn -> Độ phức tạp O(n^2)
+// CÁCH 1: Vét cạn -> O(n^2)
 double nearest_BruteForce(Point a[], int n) {
     double ret = INF;
     for (int i = 1; i <= n; i++) {
@@ -44,7 +55,7 @@ double nearest_BruteForce(Point a[], int n) {
     return ret;
 }
 
-// Tìm cặp điểm gần nhất trong dải giữa (dùng chung cho cả 2 cách chia để trị)
+// Tìm cặp điểm gần nhất trong dải giữa
 double nearestMiddle(int middleAreaSize, double d) {
     double ret = d;
     for (int i = 1; i <= middleAreaSize; i++) {
@@ -57,7 +68,7 @@ double nearestMiddle(int middleAreaSize, double d) {
     return ret;
 }
 
-// CÁCH 2: Sắp xếp/Trộn trước theo y -> Độ phức tạp O(n log n)
+// CÁCH 2: Chia để trị O(n log n)
 double nearest_Onlogn(Point a[], int n) {
     if (n <= 3) {
         sort(a + 1, a + n + 1, ascendingY);
@@ -75,7 +86,6 @@ double nearest_Onlogn(Point a[], int n) {
     double d = min(dL, dR);
 
     int middleAreaSize = 0;
-    // Trộn 2 nửa đã xếp theo y thành 1 mảng xếp theo y trong O(n)
     merge(a + 1, a + mid + 1, a + mid + 1, a + n + 1, middleArea + 1, ascendingY);
     for (int i = 1; i <= n; i++) {
         a[i] = middleArea[i];
@@ -85,7 +95,7 @@ double nearest_Onlogn(Point a[], int n) {
     return min(d, nearestMiddle(middleAreaSize, d));
 }
 
-// CÁCH 3: Sắp xếp lại theo y ở mọi bước đệ quy -> Độ phức tạp O(n log^2 n)
+// CÁCH 3: Chia để trị O(n log^2 n)
 double nearest_Onlog2n(Point a[], int n) {
     if (n <= 3) {
         double ret = INF;
@@ -101,17 +111,13 @@ double nearest_Onlog2n(Point a[], int n) {
     double dR = nearest_Onlog2n(a + mid, n - mid);
     double d = min(dL, dR);
 
-    // 1. Gom các điểm thuộc dải giữa vào middleArea
     int middleAreaSize = 0;
     for (int i = 1; i <= n; i++) {
         if (abs(a[i].x - midPoint.x) < d)
             middleArea[++middleAreaSize] = a[i];
     }
-
-    // 2. Sắp xếp lại dải giữa theo tọa độ y -> bước này tốn O(n log n)
     sort(middleArea + 1, middleArea + middleAreaSize + 1, ascendingY);
 
-    // 3. Duyệt dải giữa tìm khoảng cách nhỏ nhất
     return min(d, nearestMiddle(middleAreaSize, d));
 }
 
@@ -123,22 +129,33 @@ int main() {
     cout << "Nhap toa do (x y) cho " << n << " diem:\n";
     for (int i = 1; i <= n; i++) {
         cout << "Diem thu " << i << ": ";
-        a[i].inp();
+        a[i].inp(i - 1); // Gán chỉ số 0-based (điểm 1 là 0, điểm 2 là 1...)
     }
 
-    // Sắp xếp toàn bộ điểm theo tọa độ x tăng dần (chỉ làm 1 lần ở đầu)
     sort(a + 1, a + n + 1);
 
-    // Copy mảng a sang mảng b để chạy test cả 2 cách chia để trị mà không bị ghi đè dữ liệu
     for (int i = 1; i <= n; i++) {
         b[i] = a[i];
+        c[i] = a[i];
     }
 
-    cout << "\n--- KET QUA KHOANG CACH NHO NHAT ---\n";
-    cout << fixed << setprecision(3);
-    cout << "Vet can O(n^2): " << nearest_BruteForce(a, n) << endl;
-    cout << "Chia de tri O(n log n): " << nearest_Onlogn(a, n) << endl;
-    cout << "Chia de tri O(n log^2 n): " << nearest_Onlog2n(b, n) << endl;
+    cout << "\n--- KET QUA CAP DIEM GAN NHAT ---\n";
+    cout << fixed << setprecision(6);
+
+    // Chạy Cách 1
+    bestDist = INF;
+    double d1 = nearest_BruteForce(a, n);
+    cout << "Vet can O(n^2):           " << id1 << " " << id2 << " " << d1 << endl;
+
+    // Chạy Cách 2 (reset lại bestDist trước khi chạy)
+    bestDist = INF;
+    double d2 = nearest_Onlogn(b, n);
+    cout << "Chia de tri O(n log n):   " << id1 << " " << id2 << " " << d2 << endl;
+
+    // Chạy Cách 3 (reset lại bestDist trước khi chạy)
+    bestDist = INF;
+    double d3 = nearest_Onlog2n(c, n);
+    cout << "Chia de tri O(n log^2 n): " << id1 << " " << id2 << " " << d3 << endl;
 
     return 0;
 }
