@@ -116,13 +116,11 @@ double nearest_Onlog2n(Point a[], int n) {
 }
 
 int main() {
+    freopen("test_random_50.txt", "r", stdin);
     int n;
-    cout << "Nhap so luong diem n: ";
     cin >> n;
 
-    cout << "Nhap toa do (x y) cho " << n << " diem:\n";
     for (int i = 1; i <= n; i++) {
-        cout << "Diem thu " << i << ": ";
         a[i].inp();
     }
 
