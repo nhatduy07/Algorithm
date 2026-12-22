@@ -141,7 +141,7 @@ int main() {
         c[i] = a[i];
     }
 
-    cout << "\n--- KẾT QUẢ CẶP ĐIỂM GẦN NHẤT ---\n";
+    cout << "\n--- KET QUA CAP DIEM GAN NHAT ---\n";
     cout << fixed << setprecision(6);
 
     // Chạy Cách 1
